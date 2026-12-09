@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel do Lojista — Rota das Praias</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/admin.css" />
+</head>
+<body>
+  <!-- ======================================================================
+       PIN LOCK SCREEN
+       ====================================================================== -->
+  <div class="lock-screen" id="lockScreen">
+    <form class="lock-card" id="lockForm">
+      <div class="lock-mark" aria-hidden="true">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <rect x="3" y="11" width="18" height="11" rx="3"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h1>Painel do Lojista</h1>
+      <p>Rota das Praias · Gestão completa de roteiros, fotos, contatos e solicitações.</p>
+      <label for="pinInput" class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;">PIN de acesso</label>
+      <input type="password" inputmode="numeric" maxlength="8" id="pinInput" class="pin-input" placeholder="••••" autocomplete="current-password" required />
+      <div class="lock-error" id="lockError"></div>
+      <button type="submit" class="adm-btn adm-btn-primary" style="width:100%;height:48px;font-size:14.5px;">Acessar Painel</button>
+      <div class="lock-hint">PIN padrão de demonstração: <code>2026</code> · Você pode alterá-lo em <strong>Publicar &amp; Segurança</strong>.</div>
+      <div style="margin-top:16px;">
+        <a href="index.html" style="font-size:12.5px;color:#C8F31D;text-decoration:underline;">← Voltar para o site público</a>
+      </div>
+    </form>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <!-- ======================================================================
+       ADMIN SHELL
+       ====================================================================== -->
+  <div class="admin-shell">
+    <!-- Left Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="8.5" r="3.5" fill="currentColor" />
+            <path d="M3 16.5C5.2 14.3 7.5 14.3 9.7 16.5C11.9 18.7 14.2 18.7 16.4 16.5C18.1 14.8 19.6 14.5 21 15.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="sidebar-brand-title" id="sidebarBrandName">Rota das Praias</div>
+          <div class="sidebar-brand-sub">Painel do Lojista</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebarNav" aria-label="Menu do painel">
+        <div class="nav-group-label">Gestão Principal</div>
+        <button type="button" class="sidebar-btn is-active" data-view="dashboard">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Visão Geral</span>
+        </button>
+
+        <button type="button" class="sidebar-btn" data-view="orders">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Pedidos de Clientes</span>
+          <span class="sidebar-badge" id="navOrdersCount">0</span>
+        </button>
+
+        <button type="button" class="sidebar-btn" data-view="customers">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Clientes Cadastrados</span>
+          <span class="sidebar-badge" id="navCustomersCount">0</span>
+        </button>
+
+        <button type="button" class="sidebar-btn" data-view="tours">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          <span>Roteiros &amp; Pacotes</span>
+          <span class="sidebar-badge" id="navToursCount">13</span>
+        </button>
+
+        <button type="button" class="sidebar-btn" data-view="leads">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>Solicitações &amp; Leads</span>
+          <span class="sidebar-badge" id="navLeadsCount">0</span>
+        </button>
+
+        <div class="nav-group-label">Personalização do Site</div>
+        <button type="button" class="sidebar-btn" data-view="brand">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          <span>Hero, Marca &amp; Contatos</span>
+        </button>
+
+        <button type="button" class="sidebar-btn" data-view="about">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <span>Sobre Nós (5 Idiomas)</span>
+        </button>
+
+        <button type="button" class="sidebar-btn" data-view="showcase">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span>Destinos &amp; Destaques</span>
+        </button>
+
+        <button type="button" class="sidebar-btn" data-view="content">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          <span>Avaliações, Dicas &amp; Galeria</span>
+        </button>
+
+        <div class="nav-group-label">Sistema</div>
+        <button type="button" class="sidebar-btn" data-view="publish">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Publicar, Backup &amp; PIN</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html" target="_blank" rel="noopener noreferrer" class="adm-btn adm-btn-secondary" style="width:100%;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Abrir Site Público
+        </a>
+        <button type="button" class="adm-btn adm-btn-danger adm-btn-sm" id="lockNowBtn" style="width:100%;">Bloquear Painel</button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="admin-main">
+      <!-- Topbar -->
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="openSidebarBtn" aria-label="Abrir menu lateral">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+          </button>
+          <div>
+            <h2 class="topbar-title" id="topbarTitle">Visão Geral</h2>
+            <div class="topbar-subtitle" id="topbarSaveMeta">Alterações sincronizadas automaticamente com o site local</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="adm-icon-btn" id="adminThemeBtn" title="Alternar tema Claro/Escuro" aria-label="Alternar tema">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+          </button>
+          <a href="index.html" target="_blank" rel="noopener noreferrer" class="adm-btn adm-btn-secondary adm-btn-sm">Ver Site ↗</a>
+          <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" id="quickNewTourBtn">+ Novo Roteiro</button>
+        </div>
+      </header>
+
+      <!-- Views Container -->
+      <main class="admin-content">
+        <!-- ================================================================
+             VIEW 1: DASHBOARD (VISÃO GERAL)
+             ================================================================ -->
+        <section class="admin-view is-active" id="view-dashboard">
+          <div class="kpi-grid" id="dashboardKpis"></div>
+
+          <div class="editable-grid-2">
+            <div class="panel-card">
+              <div class="panel-card-head">
+                <div>
+                  <h3 class="panel-card-title">Controle Rápido da Agência</h3>
+                  <div class="panel-card-hint">Mude o status de atendimento e acesse atalhos diários.</div>
+                </div>
+                <span class="status-pill status-online" id="dashOnlinePill">● Online</span>
+              </div>
+
+              <div class="toggle-row" style="margin-bottom:14px;">
+                <div>
+                  <strong>Selo "Estamos Online" no Hero</strong>
+                  <div class="panel-card-hint">Ative ou desative o indicador verde em tempo real na capa.</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="dashOnlineToggle" />
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+
+              <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" data-jump-view="orders">Gerenciar Pedidos</button>
+                <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" data-jump-view="customers">Ver Clientes</button>
+                <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" data-jump-view="tours">Roteiros</button>
+                <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" data-jump-view="publish">Baixar data.js</button>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-card-head">
+                <div>
+                  <h3 class="panel-card-title">Últimos Pedidos dos Clientes</h3>
+                  <div class="panel-card-hint">Pedidos recebidos pelo site aguardando confirmação ou em andamento.</div>
+                </div>
+                <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" data-jump-view="orders">Ver Todos</button>
+              </div>
+              <div id="dashRecentOrders" class="leads-list"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <div>
+                <h3 class="panel-card-title">Últimas Solicitações / Leads Rápidos</h3>
+                <div class="panel-card-hint">Cliques no WhatsApp e orçamentos rápidos enviados pelo rodapé.</div>
+              </div>
+              <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" data-jump-view="leads">Ver Leads</button>
+            </div>
+            <div id="dashRecentLeads" class="leads-list"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 1B: PEDIDOS DE CLIENTES (CONECTADO AO RASTREIO DO SITE)
+             ================================================================ -->
+        <section class="admin-view" id="view-orders">
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <div>
+                <h3 class="panel-card-title">Pedidos de Clientes (Tempo Real)</h3>
+                <div class="panel-card-hint">Atualize status, valor, horário de busca e recados — o cliente acompanha na hora pelo site!</div>
+              </div>
+            </div>
+
+            <div class="toolbar-row" style="margin-bottom:16px;">
+              <input type="text" id="adminOrderSearch" class="search-pill-input" placeholder="Buscar por código (RP-2026-...), cliente, WhatsApp ou passeio..." />
+              <div class="filter-pills" id="adminOrderFilters">
+                <button type="button" class="filter-pill is-active" data-ostatus="all">Todos</button>
+                <button type="button" class="filter-pill" data-ostatus="recebido">Recebidos</button>
+                <button type="button" class="filter-pill" data-ostatus="analise">Em Análise</button>
+                <button type="button" class="filter-pill" data-ostatus="confirmado">Confirmados</button>
+                <button type="button" class="filter-pill" data-ostatus="em_andamento">Em Passeio</button>
+                <button type="button" class="filter-pill" data-ostatus="concluido">Concluídos</button>
+                <button type="button" class="filter-pill" data-ostatus="cancelado">Cancelados</button>
+              </div>
+            </div>
+
+            <div class="leads-list" id="adminOrdersList"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 1C: CLIENTES CADASTRADOS NO SITE
+             ================================================================ -->
+        <section class="admin-view" id="view-customers">
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <div>
+                <h3 class="panel-card-title">Clientes Cadastrados no Site</h3>
+                <div class="panel-card-hint">Todos os viajantes que criaram conta para reservar e acompanhar passeios.</div>
+              </div>
+              <input type="text" id="adminCustomerSearch" class="search-pill-input" placeholder="Buscar por nome, e-mail, WhatsApp ou hotel..." />
+            </div>
+            <div class="leads-list" id="adminCustomersList"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 2: ROTEIROS & PACOTES (CRUD COMPLETO)
+             ================================================================ -->
+        <section class="admin-view" id="view-tours">
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <div>
+                <h3 class="panel-card-title">Catálogo de Passeios &amp; Transfers</h3>
+                <div class="panel-card-hint">Crie, edite paradas, troque fotos, oculte ou marque roteiros como destaque na home.</div>
+              </div>
+              <button type="button" class="adm-btn adm-btn-primary" id="addTourBtn">+ Adicionar Roteiro</button>
+            </div>
+
+            <div class="toolbar-row" style="margin-bottom:18px;">
+              <input type="text" id="adminTourSearch" class="search-pill-input" placeholder="Buscar roteiro por nome, praia ou parada..." />
+              <div class="filter-pills" id="adminTourFilters">
+                <button type="button" class="filter-pill is-active" data-cat="all">Todos</button>
+                <button type="button" class="filter-pill" data-cat="featured">Destaques</button>
+                <button type="button" class="filter-pill" data-cat="praias">Praias &amp; Lagoas</button>
+                <button type="button" class="filter-pill" data-cat="aventura">Aventura &amp; Mar</button>
+                <button type="button" class="filter-pill" data-cat="transfers">Transfer &amp; Cultura</button>
+              </div>
+            </div>
+
+            <div class="tours-admin-list" id="adminToursList"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 3: HERO, MARCA & CONTATOS
+             ================================================================ -->
+        <section class="admin-view" id="view-brand">
+          <form id="brandHeroForm" style="display:flex;flex-direction:column;gap:20px;">
+            <div class="panel-card">
+              <div class="panel-card-head">
+                <div>
+                  <h3 class="panel-card-title">Prévia da Capa (Hero Plexify)</h3>
+                  <div class="panel-card-hint">Veja em tempo real o texto em vidro fosco, título principal e foto de fundo.</div>
+                </div>
+                <button type="submit" class="adm-btn adm-btn-primary">Salvar Alterações</button>
+              </div>
+
+              <div class="hero-mini-preview" id="heroMiniPreview">
+                <img id="previewHeroBg" src="assets/img/hero-plexify-bg.jpg" alt="Prévia Hero" />
+                <div class="hero-mini-frosted" id="previewHeroFrosted">EXPLORE</div>
+                <div class="hero-mini-copy">
+                  <div style="font-size:11.5px;margin-bottom:6px;opacity:0.9;" id="previewHeroOnline">● Estamos Online · Natal &amp; Rio Grande do Norte</div>
+                  <h3><span id="previewHeroL1" style="color:#fff;">Dunas de Natal</span><br /><span id="previewHeroAccent">Praias</span> <span id="previewHeroL2" style="color:#fff;">Reais</span></h3>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-card-head">
+                <h3 class="panel-card-title">Textos da Capa, Selo Giratório &amp; Rodapé</h3>
+              </div>
+              <div class="form-grid-3">
+                <div class="field">
+                  <label for="fHeroFrosted">Palavra Gigante Vidro Fosco</label>
+                  <input type="text" id="fHeroFrosted" maxlength="12" placeholder="EXPLORE" />
+                </div>
+                <div class="field">
+                  <label for="fHeroLine1">Título Hero — Linha 1</label>
+                  <input type="text" id="fHeroLine1" />
+                </div>
+                <div class="field">
+                  <label for="fHeroAccent">Palavra Destaque (Verde-Lima)</label>
+                  <input type="text" id="fHeroAccent" />
+                </div>
+                <div class="field">
+                  <label for="fHeroLine2">Título Hero — Complemento</label>
+                  <input type="text" id="fHeroLine2" />
+                </div>
+                <div class="field">
+                  <label for="fHeroVideoLabel">Rótulo do Botão de Vídeo</label>
+                  <input type="text" id="fHeroVideoLabel" />
+                </div>
+                <div class="field">
+                  <label for="fHeroOnlineText">Texto do Selo Online</label>
+                  <input type="text" id="fHeroOnlineText" />
+                </div>
+                <div class="field">
+                  <label for="fSealTop">Selo Giratório — Topo</label>
+                  <input type="text" id="fSealTop" />
+                </div>
+                <div class="field">
+                  <label for="fSealBig">Selo Giratório — Número/Centro</label>
+                  <input type="text" id="fSealBig" />
+                </div>
+                <div class="field">
+                  <label for="fSealBottom">Selo Giratório — Base</label>
+                  <input type="text" id="fSealBottom" />
+                </div>
+                <div class="field span-2">
+                  <label for="fHeroBgImage">Foto de Fundo do Hero (Caminho, URL ou Upload)</label>
+                  <input type="text" id="fHeroBgImage" />
+                  <div class="upload-row">
+                    <label class="adm-btn adm-btn-secondary adm-btn-sm" style="cursor:pointer;">
+                      Enviar Foto do Dispositivo
+                      <input type="file" id="heroBgFileInput" accept="image/*" hidden />
+                    </label>
+                    <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="restoreDefaultHeroBg">Usar Foto 3D Padrão (Dunas)</button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="fFooterCta">Título CTA do Rodapé</label>
+                  <input type="text" id="fFooterCta" />
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-card-head">
+                <h3 class="panel-card-title">Identidade da Agência, WhatsApp &amp; Redes</h3>
+              </div>
+              <div class="form-grid">
+                <div class="field">
+                  <label for="fBrandName">Nome da Agência</label>
+                  <input type="text" id="fBrandName" />
+                </div>
+                <div class="field">
+                  <label for="fBrandGuide">Nome do Guia Responsável</label>
+                  <input type="text" id="fBrandGuide" />
+                </div>
+                <div class="field">
+                  <label for="fBrandCity">Cidade / Estado</label>
+                  <input type="text" id="fBrandCity" />
+                </div>
+                <div class="field">
+                  <label for="fBrandFleet">Frota / Veículos</label>
+                  <input type="text" id="fBrandFleet" />
+                </div>
+                <div class="field">
+                  <label for="fBrandPhoneDisplay">Telefone Exibido no Site</label>
+                  <input type="tel" id="fBrandPhoneDisplay" placeholder="(84) 99425-4426" />
+                </div>
+                <div class="field">
+                  <label for="fBrandWhatsapp">Número WhatsApp (somente dígitos c/ 55)</label>
+                  <input type="text" id="fBrandWhatsapp" placeholder="5584994254426" />
+                </div>
+                <div class="field">
+                  <label for="fBrandInstaHandle">Instagram (@usuario)</label>
+                  <input type="text" id="fBrandInstaHandle" />
+                </div>
+                <div class="field">
+                  <label for="fBrandInstaUrl">Link do Instagram</label>
+                  <input type="url" id="fBrandInstaUrl" />
+                </div>
+                <div class="field span-2">
+                  <label for="fBrandGoogleUrl">Link do Google Maps / Avaliações</label>
+                  <input type="url" id="fBrandGoogleUrl" />
+                </div>
+                <div class="field span-2">
+                  <label for="fBrandVideoUrl">Link do Vídeo (.mp4) do Modal do Hero</label>
+                  <input type="url" id="fBrandVideoUrl" />
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;margin-top:18px;">
+                <button type="submit" class="adm-btn adm-btn-primary">Salvar Marca, Contatos &amp; Hero</button>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- ================================================================
+             VIEW 4: SOBRE NÓS (5 IDIOMAS & 3 POLAROIDS)
+             ================================================================ -->
+        <section class="admin-view" id="view-about">
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <div>
+                <h3 class="panel-card-title">Apresentação Multilíngue (Explore Conosco)</h3>
+                <div class="panel-card-hint">Selecione o idioma abaixo para editar textos, CTA e os 8 diferenciais do checklist.</div>
+              </div>
+              <div class="filter-pills" id="aboutLangTabs">
+                <button type="button" class="filter-pill is-active" data-lang="pt">PT · Português</button>
+                <button type="button" class="filter-pill" data-lang="en">EN · English</button>
+                <button type="button" class="filter-pill" data-lang="es">ES · Español</button>
+                <button type="button" class="filter-pill" data-lang="fr">FR · Français</button>
+                <button type="button" class="filter-pill" data-lang="de">DE · Deutsch</button>
+              </div>
+            </div>
+
+            <form id="aboutLangForm" class="form-grid">
+              <div class="field">
+                <label for="fAboutEyebrow">Subtítulo Superior (Eyebrow)</label>
+                <input type="text" id="fAboutEyebrow" />
+              </div>
+              <div class="field">
+                <label for="fAboutTitle">Título da Seção</label>
+                <input type="text" id="fAboutTitle" />
+              </div>
+              <div class="field span-2">
+                <label for="fAboutText">Texto Principal de Apresentação</label>
+                <textarea id="fAboutText"></textarea>
+              </div>
+              <div class="field">
+                <label for="fAboutSubLabel">Rótulo do Checklist</label>
+                <input type="text" id="fAboutSubLabel" />
+              </div>
+              <div class="field">
+                <label for="fAboutCta">Texto do Botão Principal</label>
+                <input type="text" id="fAboutCta" />
+              </div>
+              <div class="field span-2">
+                <label for="fAboutChecklist">Itens do Checklist (1 item por linha — recomendado 8 itens)</label>
+                <textarea id="fAboutChecklist" style="min-height:170px;"></textarea>
+              </div>
+              <div class="field span-2" style="align-items:flex-end;">
+                <button type="submit" class="adm-btn adm-btn-primary">Salvar Idioma Selecionado</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <div>
+                <h3 class="panel-card-title">3 Fotos Polaroid (Coluna Direita)</h3>
+                <div class="panel-card-hint">Edite legenda, foto e qual roteiro abre ao clicar em cada Polaroid.</div>
+              </div>
+              <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" id="savePolaroidsBtn">Salvar Polaroids</button>
+            </div>
+            <div class="editable-grid-3" id="polaroidsEditorGrid"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 5: DESTINOS, CARROSSEL EM ALTA & PILARES DE FÉRIAS
+             ================================================================ -->
+        <section class="admin-view" id="view-showcase">
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <div>
+                <h3 class="panel-card-title">4 Cards da Seção "Destinos" (Fundo Dinâmico)</h3>
+                <div class="panel-card-hint">Ao passar o mouse sobre cada card no site, o fundo da seção inteira troca para a foto configurada aqui.</div>
+              </div>
+              <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" id="saveDestinationsBtn">Salvar Destinos</button>
+            </div>
+            <div class="editable-grid-2" id="destinationsEditorGrid"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <div>
+                <h3 class="panel-card-title">Carrossel "Roteiros em Alta" (Swiper)</h3>
+                <div class="panel-card-hint">Gerencie os slides que aparecem no carrossel com cursor seguidor "#d9ff00".</div>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="addUpcomingBtn">+ Adicionar Slide</button>
+                <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" id="saveUpcomingBtn">Salvar Carrossel</button>
+              </div>
+            </div>
+            <div class="editable-grid-3" id="upcomingEditorGrid"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <div>
+                <h3 class="panel-card-title">4 Pilares "Aproveite Suas Férias"</h3>
+                <div class="panel-card-hint">Os 4 cards em degrau (Transfer 24h, City Tour, Pipa by Night e Roteiros VIP).</div>
+              </div>
+              <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" id="savePillarsBtn">Salvar Pilares</button>
+            </div>
+            <div class="editable-grid-2" id="pillarsEditorGrid"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 6: AVALIAÇÕES, DICAS DE VIAGEM & GALERIA TICKER
+             ================================================================ -->
+        <section class="admin-view" id="view-content">
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <div>
+                <h3 class="panel-card-title">Avaliações de Clientes ("Quem Já Viajou")</h3>
+                <div class="panel-card-hint">Adicione ou edite depoimentos exibidos no carrossel principal + pílula lateral.</div>
+              </div>
+              <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" id="addTestimonialBtn">+ Novo Depoimento</button>
+            </div>
+            <div class="editable-grid-2" id="testimonialsAdminGrid"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <div>
+                <h3 class="panel-card-title">Dicas de Viagem (Blog Editorial)</h3>
+                <div class="panel-card-hint">Artigos informativos clicáveis que abrem o leitor completo e levam ao roteiro.</div>
+              </div>
+              <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" id="addArticleBtn">+ Nova Dica</button>
+            </div>
+            <div class="editable-grid-3" id="articlesAdminGrid"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <div>
+                <h3 class="panel-card-title">Galeria Infinita do Rodapé (Ticker)</h3>
+                <div class="panel-card-hint">Fotos quadradas que deslizam continuamente acima da barra final do site.</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select id="galleryAssetSelect" style="padding:8px 12px;border-radius:999px;background:var(--adm-input-bg);border:1px solid var(--adm-border-strong);font-size:12.5px;"></select>
+                <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="addGalleryFromCatalogBtn">+ Da Galeria</button>
+                <label class="adm-btn adm-btn-primary adm-btn-sm" style="cursor:pointer;">
+                  + Upload Foto
+                  <input type="file" id="galleryUploadInput" accept="image/*" hidden />
+                </label>
+              </div>
+            </div>
+            <div class="gallery-admin-grid" id="galleryAdminGrid"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 7: SOLICITAÇÕES & LEADS (CRM)
+             ================================================================ -->
+        <section class="admin-view" id="view-leads">
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <div>
+                <h3 class="panel-card-title">Solicitações de Orçamento &amp; Contatos</h3>
+                <div class="panel-card-hint">Cada clique de reserva ou envio do rodapé no site aparece aqui para você acompanhar.</div>
+              </div>
+              <button type="button" class="adm-btn adm-btn-primary adm-btn-sm" id="addManualLeadBtn">+ Registrar Orçamento</button>
+            </div>
+
+            <div class="filter-pills" id="leadStatusFilters" style="margin-bottom:16px;">
+              <button type="button" class="filter-pill is-active" data-status="all">Todos</button>
+              <button type="button" class="filter-pill" data-status="novo">Novos</button>
+              <button type="button" class="filter-pill" data-status="atendimento">Em Atendimento</button>
+              <button type="button" class="filter-pill" data-status="confirmado">Confirmados</button>
+              <button type="button" class="filter-pill" data-status="arquivado">Arquivados</button>
+            </div>
+
+            <div class="leads-list" id="leadsList"></div>
+          </div>
+        </section>
+
+        <!-- ================================================================
+             VIEW 8: PUBLICAR, BACKUP & SEGURANÇA
+             ================================================================ -->
+        <section class="admin-view" id="view-publish">
+          <div class="editable-grid-2">
+            <div class="panel-card">
+              <div class="panel-card-head">
+                <div>
+                  <h3 class="panel-card-title">Publicar Alterações no Site</h3>
+                  <div class="panel-card-hint">Suas edições já funcionam instantaneamente neste navegador. Para publicar online (Vercel / GitHub Pages), baixe o <code>data.js</code> atualizado e substitua na pasta <code>js/</code>.</div>
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <button type="button" class="adm-btn adm-btn-primary" id="exportDataJsBtn">Baixar js/data.js Pronto para Publicar</button>
+                <button type="button" class="adm-btn adm-btn-secondary" id="exportBackupJsonBtn">Exportar Backup Completo (.json)</button>
+                <label class="adm-btn adm-btn-secondary" style="cursor:pointer;">
+                  Importar Backup (.json)
+                  <input type="file" id="importBackupInput" accept="application/json" hidden />
+                </label>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-card-head">
+                <div>
+                  <h3 class="panel-card-title">Segurança (PIN) &amp; Restauração</h3>
+                  <div class="panel-card-hint">Troque o PIN numérico de entrada do painel ou restaure os dados originais.</div>
+                </div>
+              </div>
+
+              <form id="changePinForm" style="display:flex;flex-direction:column;gap:12px;margin-bottom:22px;">
+                <div class="field">
+                  <label for="fNewPin">Novo PIN (mínimo 4 dígitos)</label>
+                  <input type="password" inputmode="numeric" id="fNewPin" placeholder="Ex.: 8426" minlength="4" maxlength="8" required />
+                </div>
+                <button type="submit" class="adm-btn adm-btn-secondary">Atualizar PIN de Acesso</button>
+              </form>
+
+              <div style="padding-top:16px;border-top:1px solid var(--adm-border);">
+                <div class="panel-card-hint" style="margin-bottom:10px;">Deseja desfazer todas as customizações e voltar aos 13 roteiros originais?</div>
+                <button type="button" class="adm-btn adm-btn-danger" id="resetDefaultsBtn">Restaurar Padrão de Fábrica</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: EDITOR DE ROTEIRO (CRIAR / EDITAR)
+       ====================================================================== -->
+  <div class="adm-modal-backdrop" id="tourEditorBackdrop" role="dialog" aria-modal="true">
+    <form class="adm-modal" id="tourEditorForm">
+      <div class="adm-modal-head">
+        <h3 id="tourEditorHeading">Editar Roteiro</h3>
+        <button type="button" class="adm-icon-btn" data-close-modal="tourEditorBackdrop">&times;</button>
+      </div>
+
+      <input type="hidden" id="teId" />
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="teTitle">Nome do Passeio / Transfer</label>
+          <input type="text" id="teTitle" required />
+        </div>
+        <div class="field">
+          <label for="teRegionBadge">Selo Verde da Foto (Ex.: Litoral Sul)</label>
+          <input type="text" id="teRegionBadge" required />
+        </div>
+        <div class="field">
+          <label for="teCategory">Categoria</label>
+          <select id="teCategory">
+            <option value="praias">Praias &amp; Lagoas</option>
+            <option value="aventura">Aventura &amp; Mar</option>
+            <option value="transfers">Transfer &amp; Cultura</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="teDuration">Duração / Frequência</label>
+          <input type="text" id="teDuration" placeholder="Ex.: Dia Inteiro · 7 Paradas" />
+        </div>
+        <div class="field">
+          <label for="teShortLocation">Localização Curta</label>
+          <input type="text" id="teShortLocation" placeholder="Ex.: Tibau do Sul · Chapadão" />
+        </div>
+        <div class="field">
+          <label for="teCapacity">Capacidade / Veículo</label>
+          <input type="text" id="teCapacity" placeholder="Ex.: Onix (4 lug.) / Spin (6 lug.)" />
+        </div>
+        <div class="field">
+          <label for="tePriceLabel">Etiqueta de Preço / Modalidade</label>
+          <input type="text" id="tePriceLabel" placeholder="Ex.: Privativo ou R$ 350" />
+        </div>
+        <div class="field">
+          <label for="tePriceSub">Sub-etiqueta de Preço</label>
+          <input type="text" id="tePriceSub" placeholder="Ex.: Sob Consulta ou por carro" />
+        </div>
+        <div class="field span-2">
+          <label for="teReviewsLabel">Selo das Estrelas</label>
+          <input type="text" id="teReviewsLabel" placeholder="Ex.: 5.0 · Mais Procurado" />
+        </div>
+        <div class="field span-2">
+          <label for="teSummary">Descrição Resumida (Card e Topo do Modal)</label>
+          <textarea id="teSummary" required></textarea>
+        </div>
+        <div class="field span-2">
+          <label for="teNotes">Observações Importantes (Maré, Opcionais, Reserva)</label>
+          <textarea id="teNotes" style="min-height:70px;"></textarea>
+        </div>
+
+        <!-- Photo Selection + Upload -->
+        <div class="field span-2">
+          <label for="teImage">Foto do Roteiro (Escolha abaixo, cole URL ou envie do computador)</label>
+          <div style="display:flex;gap:12px;align-items:center;">
+            <img id="teImagePreview" src="assets/img/hero-pipa.jpg" alt="Prévia" style="width:90px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--adm-border);flex-shrink:0;" />
+            <div style="flex:1;">
+              <input type="text" id="teImage" required />
+              <div class="upload-row">
+                <label class="adm-btn adm-btn-secondary adm-btn-sm" style="cursor:pointer;">
+                  Enviar Foto do Dispositivo
+                  <input type="file" id="teImageUpload" accept="image/*" hidden />
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="asset-picker-strip" id="teAssetPicker"></div>
+        </div>
+
+        <!-- Dynamic Stops Editor -->
+        <div class="field span-2">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <label>Paradas e Experiências do Roteiro</label>
+            <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" id="teAddStopBtn">+ Adicionar Parada</button>
+          </div>
+          <div class="stops-editor-list" id="teStopsList"></div>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Exibir nos Destaques</strong>
+            <div class="panel-card-hint">Aparece na primeira dobra de Pacotes Populares.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="teFeatured" /><span class="switch-slider"></span></label>
+        </div>
+
+        <div class="toggle-row">
+          <div>
+            <strong>Roteiro Ativo no Site</strong>
+            <div class="panel-card-hint">Desmarque para pausar sem apagar.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="teActive" checked /><span class="switch-slider"></span></label>
+        </div>
+      </div>
+
+      <div class="modal-footer-bar">
+        <button type="button" class="adm-btn adm-btn-secondary" data-close-modal="tourEditorBackdrop">Cancelar</button>
+        <button type="submit" class="adm-btn adm-btn-primary">Salvar Roteiro</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: EDITOR DE DEPOIMENTO
+       ====================================================================== -->
+  <div class="adm-modal-backdrop" id="testimEditorBackdrop" role="dialog" aria-modal="true">
+    <form class="adm-modal" id="testimEditorForm" style="max-width:620px;">
+      <div class="adm-modal-head">
+        <h3 id="testimEditorHeading">Editar Depoimento</h3>
+        <button type="button" class="adm-icon-btn" data-close-modal="testimEditorBackdrop">&times;</button>
+      </div>
+      <input type="hidden" id="tmIndex" />
+      <div class="form-grid">
+        <div class="field">
+          <label for="tmName">Nome do Cliente</label>
+          <input type="text" id="tmName" required />
+        </div>
+        <div class="field">
+          <label for="tmLocation">Cidade / País</label>
+          <input type="text" id="tmLocation" placeholder="Ex.: São Paulo, SP" required />
+        </div>
+        <div class="field span-2">
+          <label for="tmRole">Passeios Realizados</label>
+          <input type="text" id="tmRole" placeholder="Ex.: Praia da Pipa & Litoral Sul" required />
+        </div>
+        <div class="field span-2">
+          <label for="tmQuote">Texto da Avaliação</label>
+          <textarea id="tmQuote" required></textarea>
+        </div>
+        <div class="field span-2">
+          <label for="tmImage">Foto Circular do Card</label>
+          <input type="text" id="tmImage" required />
+          <div class="asset-picker-strip" id="tmAssetPicker"></div>
+        </div>
+      </div>
+      <div class="modal-footer-bar">
+        <button type="button" class="adm-btn adm-btn-secondary" data-close-modal="testimEditorBackdrop">Cancelar</button>
+        <button type="submit" class="adm-btn adm-btn-primary">Salvar Depoimento</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: EDITOR DE DICA DE VIAGEM (ARTIGO)
+       ====================================================================== -->
+  <div class="adm-modal-backdrop" id="articleEditorBackdrop" role="dialog" aria-modal="true">
+    <form class="adm-modal" id="articleEditorForm" style="max-width:720px;">
+      <div class="adm-modal-head">
+        <h3 id="articleEditorHeading">Editar Dica de Viagem</h3>
+        <button type="button" class="adm-icon-btn" data-close-modal="articleEditorBackdrop">&times;</button>
+      </div>
+      <input type="hidden" id="amIndex" />
+      <div class="form-grid">
+        <div class="field">
+          <label for="amCategory">Categoria (Ex.: Parrachos)</label>
+          <input type="text" id="amCategory" required />
+        </div>
+        <div class="field">
+          <label for="amDate">Data / Tag</label>
+          <input type="text" id="amDate" placeholder="Ex.: Guia Prático · RN" required />
+        </div>
+        <div class="field span-2">
+          <label for="amTitle">Título da Dica</label>
+          <input type="text" id="amTitle" required />
+        </div>
+        <div class="field">
+          <label for="amAuthor">Autor</label>
+          <input type="text" id="amAuthor" value="Guia Maycsom" required />
+        </div>
+        <div class="field">
+          <label for="amRelatedTour">Roteiro Vinculado ao Botão</label>
+          <select id="amRelatedTour"></select>
+        </div>
+        <div class="field span-2">
+          <label for="amBody">Conteúdo do Artigo (separe parágrafos com uma linha em branco)</label>
+          <textarea id="amBody" style="min-height:160px;" required></textarea>
+        </div>
+        <div class="field span-2">
+          <label for="amImage">Foto de Capa do Artigo</label>
+          <input type="text" id="amImage" required />
+          <div class="asset-picker-strip" id="amAssetPicker"></div>
+        </div>
+      </div>
+      <div class="modal-footer-bar">
+        <button type="button" class="adm-btn adm-btn-secondary" data-close-modal="articleEditorBackdrop">Cancelar</button>
+        <button type="submit" class="adm-btn adm-btn-primary">Salvar Dica</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: NOVO ORÇAMENTO / LEAD MANUAL
+       ====================================================================== -->
+  <div class="adm-modal-backdrop" id="leadModalBackdrop" role="dialog" aria-modal="true">
+    <form class="adm-modal" id="leadModalForm" style="max-width:560px;">
+      <div class="adm-modal-head">
+        <h3>Registrar Novo Orçamento</h3>
+        <button type="button" class="adm-icon-btn" data-close-modal="leadModalBackdrop">&times;</button>
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label for="lmName">Nome do Cliente</label>
+          <input type="text" id="lmName" required placeholder="Ex.: Carla Mendes" />
+        </div>
+        <div class="field">
+          <label for="lmPhone">WhatsApp / Telefone</label>
+          <input type="tel" id="lmPhone" placeholder="Ex.: 11999998888" />
+        </div>
+        <div class="field span-2">
+          <label for="lmTour">Roteiro / Serviço</label>
+          <input type="text" id="lmTour" required placeholder="Ex.: Transfer Aeroporto + Pipa + Maracajaú" />
+        </div>
+        <div class="field span-2">
+          <label for="lmMessage">Detalhes (datas, qtd. pessoas, hotel)</label>
+          <textarea id="lmMessage" placeholder="Ex.: Chegada dia 15/07 às 23h, 4 adultos no Hotel Ponta Negra"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer-bar">
+        <button type="button" class="adm-btn adm-btn-secondary" data-close-modal="leadModalBackdrop">Cancelar</button>
+        <button type="submit" class="adm-btn adm-btn-primary">Salvar Lead</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: GERENCIAR PEDIDO DO CLIENTE (ATUALIZA RASTREIO DO SITE AO VIVO)
+       ====================================================================== -->
+  <div class="adm-modal-backdrop" id="orderManageBackdrop" role="dialog" aria-modal="true">
+    <form class="adm-modal" id="orderManageForm" style="max-width:720px;">
+      <div class="adm-modal-head">
+        <div>
+          <span class="status-pill status-novo" id="omCodeBadge" style="margin-bottom:6px;">RP-2026-0000</span>
+          <h3 id="omTourTitle">Gerenciar Pedido</h3>
+        </div>
+        <button type="button" class="adm-icon-btn" data-close-modal="orderManageBackdrop">&times;</button>
+      </div>
+
+      <input type="hidden" id="omOrderId" />
+
+      <div id="omCustomerSummary" class="mini-editor-box" style="margin-bottom:18px;gap:6px;"></div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label for="omStatus">Etapa / Status (Atualiza barra do cliente)</label>
+          <select id="omStatus">
+            <option value="recebido">1. Pedido Recebido</option>
+            <option value="analise">2. Em Análise / Agenda &amp; Maré</option>
+            <option value="confirmado">3. Reserva Confirmada</option>
+            <option value="em_andamento">4. Guia a Caminho / Em Passeio</option>
+            <option value="concluido">5. Passeio Concluído</option>
+            <option value="cancelado">Cancelado</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="omQuotedPrice">Valor / Orçamento (Visível ao cliente)</label>
+          <input type="text" id="omQuotedPrice" placeholder="Ex.: R$ 380,00 (veículo privativo)" />
+        </div>
+        <div class="field">
+          <label for="omPickupTime">Horário de Busca no Hotel / Voo</label>
+          <input type="text" id="omPickupTime" placeholder="Ex.: 07:30 na recepção do hotel" />
+        </div>
+        <div class="field">
+          <label for="omGuide">Guia / Veículo Designado</label>
+          <input type="text" id="omGuide" placeholder="Ex.: Guia Maycsom · Spin 6 lugares" />
+        </div>
+        <div class="field span-2">
+          <label for="omMerchantNote">Recado / Instruções para o Cliente (Aparece no rastreio do site)</label>
+          <textarea id="omMerchantNote" placeholder="Ex.: Confirmado! Maré baixa às 09:40 — levar protetor solar, toalha e roupa de banho."></textarea>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div class="panel-card-hint" style="margin-bottom:8px;"><strong>Histórico enviado ao cliente:</strong></div>
+        <div id="omTimelineList" style="display:flex;flex-direction:column;gap:6px;max-height:140px;overflow-y:auto;"></div>
+      </div>
+
+      <div class="modal-footer-bar" style="justify-content:space-between;flex-wrap:wrap;">
+        <a href="#" target="_blank" rel="noopener noreferrer" class="adm-btn adm-btn-secondary" id="omWhatsappNotifyBtn">Avisar Cliente no WhatsApp ↗</a>
+        <div style="display:flex;gap:10px;">
+          <button type="button" class="adm-btn adm-btn-secondary" data-close-modal="orderManageBackdrop">Fechar</button>
+          <button type="submit" class="adm-btn adm-btn-primary">Salvar &amp; Atualizar Cliente</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast -->
+  <div class="adm-toast" id="admToast" role="status" aria-live="polite"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
