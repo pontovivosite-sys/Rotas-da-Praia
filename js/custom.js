@@ -306,21 +306,27 @@
     );
 
     // Mobile drawer
+    const siteHeaderEl = document.getElementById("siteHeader");
     function openDrawer() {
       drawer?.classList.add("show");
       backdrop?.classList.add("show");
+      siteHeaderEl?.classList.add("menu-open");
       document.body.style.overflow = "hidden";
     }
 
     function closeDrawer() {
       drawer?.classList.remove("show");
       backdrop?.classList.remove("show");
+      siteHeaderEl?.classList.remove("menu-open");
       document.body.style.overflow = "";
     }
 
     openBtn?.addEventListener("click", openDrawer);
     closeBtn?.addEventListener("click", closeDrawer);
     backdrop?.addEventListener("click", closeDrawer);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && drawer?.classList.contains("show")) closeDrawer();
+    });
   }
 
   /* ------------------------------------------------------------------------
@@ -435,14 +441,15 @@
           disableOnInteraction: false,
           pauseOnMouseEnter: true
         },
-        slidesPerView: 1.15,
-        spaceBetween: 22,
+        slidesPerView: 1.38,
+        spaceBetween: 14,
         navigation: {
           prevEl: "#tourPrevBtn",
           nextEl: "#tourNextBtn"
         },
         breakpoints: {
-          640: { slidesPerView: 1.8, spaceBetween: 24 },
+          520: { slidesPerView: 1.75, spaceBetween: 18 },
+          768: { slidesPerView: 2.1, spaceBetween: 24 },
           1024: { slidesPerView: 2.35, spaceBetween: 28 },
           1360: { slidesPerView: 2.7, spaceBetween: 36 }
         }
@@ -628,6 +635,10 @@
       new Swiper("#testimonialSwiper", {
         loop: true,
         speed: 800,
+        slidesPerView: 1,
+        spaceBetween: 24,
+        observer: true,
+        observeParents: true,
         autoplay: {
           delay: 4600,
           disableOnInteraction: false

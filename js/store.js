@@ -36,7 +36,7 @@
     sealBig: "13+",
     sealBottom: "Roteiros RN",
     footerCtaTitle: "Reserve agora seu roteiro inesquecível em Natal!",
-    footerInputPlaceholder: "Ex.: Pipa + Maracajaú em julho, 4 pessoas..."
+    footerInputPlaceholder: "Passeio ou data desejada..."
   };
 
   const DEFAULT_POLAROIDS = [

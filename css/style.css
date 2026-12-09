@@ -83,7 +83,7 @@ html.dark {
 
 html {
   scroll-behavior: smooth;
-  overflow-x: hidden;
+  overflow-x: clip;
   background-color: var(--color-bodybg);
 }
 
@@ -93,9 +93,15 @@ body {
   line-height: 1.65;
   color: var(--color-bodycolor);
   background-color: var(--color-bodybg);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+.page-wraper {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 ::selection {
@@ -1654,6 +1660,7 @@ html.light .tour-card-meta-val {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   transition: transform 0.3s ease, background-color 0.25s ease, color 0.25s ease;
 }
 
@@ -2663,27 +2670,44 @@ html.light .footer-links a:hover {
 
 @media (max-width: 1199px) {
   .packages-masonry {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .masonry-col,
+  .masonry-heading-block,
+  #masonryCardsLeft,
+  #masonryCardsRight {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .feedback-stage {
-    grid-template-columns: 1fr;
-    gap: 28px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+
+  .feedback-stage > * {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .testimonial-thumbs-shell {
+    width: 100%;
     max-width: 440px;
     margin-inline: auto;
+    overflow: hidden;
   }
 
   .testimonial-thumbs {
     height: auto;
+    width: 100%;
+    overflow: hidden;
   }
 
   .destination-layout,
   .holiday-layout,
   .news-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .vertical-divider-col::after {
@@ -2691,7 +2715,12 @@ html.light .footer-links a:hover {
   }
 
   .upcoming-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .upcoming-slider-col {
+    padding-right: 0;
+    overflow: hidden;
   }
 
   .container-left {
@@ -2762,11 +2791,15 @@ html.light .footer-links a:hover {
     display: block;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.6);
-    z-index: 1001;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 998;
     opacity: 0;
     visibility: hidden;
     transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+
+  .site-header.menu-open {
+    z-index: 1005;
   }
 
   .nav-backdrop.show {
@@ -2775,22 +2808,38 @@ html.light .footer-links a:hover {
   }
 
   .explore-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 36px;
   }
 
+  /* Keep signature vertical olive accent strip visible on tablet/mobile like desktop! */
   .explore-section::before {
-    display: none;
+    display: block;
+    right: 0;
+    width: 34%;
+    opacity: 0.9;
   }
 
   .rotating-seal-wrap {
-    position: static;
-    margin-top: 26px;
-    width: 142px;
-    height: 142px;
+    position: absolute;
+    right: 0;
+    bottom: -14px;
+    width: 122px;
+    height: 122px;
+  }
+
+  .seal-big {
+    font-size: 24px;
+  }
+
+  .seal-top,
+  .seal-bottom {
+    font-size: 9px;
   }
 
   .polaroid-stack {
     max-width: 520px;
+    width: 100%;
     margin-inline: auto;
   }
 
@@ -2800,64 +2849,608 @@ html.light .footer-links a:hover {
   }
 }
 
+/* ==========================================================================
+   MOBILE DESKTOP-FAITHFUL LAYOUT (<= 767px)
+   Preserves Plexify's full-screen 3-layer Hero, 2x2 grids, horizontal cards,
+   olive strip, Polaroid collage, and inline white pill form with 0 overflow!
+   ========================================================================== */
 @media (max-width: 767px) {
-  .hero-banner {
-    height: auto;
-    min-height: 600px;
-    padding-top: 140px;
+  :root {
+    --container-pad: 14px;
   }
 
-  .hero-clipped-box {
-    width: 96vw;
-    transform: translateY(-28%);
+  .container-fluid {
+    padding-inline: 14px;
   }
 
-  .hero-bottom-grid {
-    flex-direction: column;
-    align-items: flex-start;
+  .section-pad {
+    padding-block: 52px;
   }
 
-  .hero-scroll-indicator {
+  .section-title {
+    font-size: clamp(34px, 9.5vw, 46px);
+    margin-bottom: 16px;
+  }
+
+  /* 1. Header — All 4 actions (Conta + Theme + Search + Menu) fit with generous room even at 360px */
+  .site-header {
+    padding-block: 12px;
+  }
+
+  .site-header.is-fixed {
+    padding-block: 10px;
+  }
+
+  .site-header .container-fluid {
+    padding-inline: 10px;
+  }
+
+  .header-inner {
+    gap: 6px;
+  }
+
+  .brand-logo {
+    gap: 6px;
+  }
+
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+  }
+
+  .brand-mark svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .brand-name {
+    font-size: 14.5px;
+    letter-spacing: 0.01em;
+  }
+
+  .brand-sub {
     display: none;
   }
 
+  .extra-nav {
+    gap: 5px;
+  }
+
+  .icon-circle-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .icon-circle-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .account-pill-btn {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 11px;
+    gap: 4px;
+  }
+
+  .account-pill-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .account-order-badge {
+    min-width: 16px;
+    height: 16px;
+    font-size: 9.5px;
+  }
+
+  /* 2. Full-Viewport 3-Layer Hero Matching Desktop Composition */
+  .hero-banner {
+    height: 100svh;
+    min-height: 680px;
+    max-height: 860px;
+    padding-top: 0;
+  }
+
+  .hero-bg-layer,
+  .hero-fg-layer {
+    object-position: 36% 52%;
+  }
+
+  .hero-clipped-box {
+    width: 92vw;
+    aspect-ratio: 16 / 6;
+    transform: translateY(-10%);
+  }
+
+  .hero-content-wrap {
+    padding-bottom: 30px;
+  }
+
+  .hero-bottom-grid {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .hero-main-col {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .hero-video-row {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .play-circle {
+    width: 40px;
+    height: 40px;
+  }
+
+  .play-video-trigger {
+    font-size: 12.5px;
+    gap: 10px;
+  }
+
+  .hero-online-pill {
+    font-size: 11px;
+    padding: 5px 10px;
+  }
+
+  .hero-title {
+    font-size: clamp(40px, 11.4vw, 56px);
+    line-height: 0.96;
+  }
+
+  /* Keep iconic vertical Scroll Down indicator visible on mobile like desktop */
+  .hero-scroll-indicator {
+    display: flex;
+    gap: 10px;
+  }
+
+  .scroll-label-vertical {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+  }
+
+  .scroll-down-arrow {
+    width: 38px;
+    height: 38px;
+  }
+
+  .scroll-down-arrow svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* 3. Explore Conosco — Olive Strip + 2-Col Checklist + Clean Polaroid Collage */
+  .explore-section {
+    padding-block: 54px;
+  }
+
+  .explore-intro {
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  .lang-switcher {
+    gap: 4px;
+    padding: 4px;
+    margin-bottom: 16px;
+  }
+
+  .lang-btn {
+    padding: 5px 10px;
+    font-size: 11.5px;
+  }
+
   .include-checklist {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 10px;
+    margin-bottom: 24px;
+  }
+
+  .include-item {
+    gap: 8px;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .check-seal,
+  .check-seal svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .explore-cta-row {
+    gap: 14px 16px;
+    padding-right: 0;
+  }
+
+  .explore-cta-row .btn {
+    padding: 12px 22px;
+    font-size: 13.5px;
+  }
+
+  .phone-icon-ring {
+    width: 42px;
+    height: 42px;
+  }
+
+  .phone-number {
+    font-size: 19px;
+    white-space: nowrap;
+  }
+
+  .phone-label {
+    font-size: 10.5px;
+  }
+
+  /* Anchor Rotating Seal in open top-right corner with reserved heading clearance */
+  .explore-left .eyebrow-label,
+  .explore-left .section-title {
+    padding-right: 94px;
+  }
+
+  .rotating-seal-wrap {
+    position: absolute;
+    right: 0;
+    bottom: auto;
+    top: -6px;
+    width: 84px;
+    height: 84px;
+    transform: rotate(-16deg);
+  }
+
+  .seal-top,
+  .seal-bottom {
+    font-size: 7px;
+    letter-spacing: 0.04em;
+  }
+
+  .seal-big {
+    font-size: 18px;
+  }
+
+  /* Crisp 3-Polaroid Collage with ALL 3 captions visible & never overlapped */
+  .polaroid-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding-block: 8px 4px;
+  }
+
+  .polaroid-card {
+    width: 100%;
+    padding: 7px 7px 14px;
+  }
+
+  .polaroid-caption {
+    padding-top: 7px;
+    font-size: 11.5px;
+  }
+
+  .polaroid-caption span:last-child {
+    font-size: 9.5px;
+  }
+
+  .polaroid-1 {
+    transform: rotate(-2.5deg);
+    margin: 0;
+  }
+
+  .polaroid-2 {
+    transform: rotate(2.5deg);
+    margin: 12px 0 0 0;
+    align-self: start;
+  }
+
+  .polaroid-3 {
+    grid-column: 1 / -1;
+    width: 72%;
+    justify-self: center;
+    margin: -8px 0 0 0;
+    transform: rotate(-1.5deg);
+  }
+
+  /* 4. Destinos — True 2x2 Desktop Grid on Mobile! */
+  .destination-section {
+    padding-block: 56px;
+  }
+
+  .destination-side p {
+    font-size: 13.5px;
+    margin-bottom: 18px;
   }
 
   .destination-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .destination-card {
+    aspect-ratio: 4 / 4.5;
+    border-radius: 12px;
+  }
+
+  .destination-card-body {
+    padding: 11px 10px;
+    gap: 6px;
+  }
+
+  .destination-card-title {
+    font-size: 14.5px;
+    line-height: 1.1;
+    margin-bottom: 2px;
+  }
+
+  .destination-card-loc {
+    font-size: 10.5px;
+    line-height: 1.25;
+  }
+
+  .circle-arrow-btn {
+    width: 30px;
+    height: 30px;
+  }
+
+  .circle-arrow-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* 5. Roteiros em Alta — Clean Portrait Carousel */
+  .upcoming-section {
+    padding-block: 54px;
+  }
+
+  .upcoming-side p {
+    font-size: 13.5px;
+    margin-bottom: 16px;
+  }
+
+  .swiper-controls-mini {
+    margin-top: 16px;
+  }
+
+  .tour-card-media {
+    aspect-ratio: 4 / 4.8;
+    margin-bottom: 12px;
+  }
+
+  .tour-card-title {
+    font-size: 16px;
+  }
+
+  .tour-card-meta-label {
+    font-size: 10.5px;
+  }
+
+  .tour-card-meta-val {
+    font-size: 15px;
+  }
+
+  /* 6. Pacotes Populares — Single Scrollable Filter Bar + Signature HORIZONTAL White Cards! */
+  .packages-filter-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-top: 14px;
+  }
+
+  .packages-filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pkg-filter-btn {
+    padding: 7px 14px;
+    font-size: 12px;
+    flex-shrink: 0;
+  }
+
+  .packages-masonry,
+  .masonry-col,
+  #masonryCardsLeft,
+  #masonryCardsRight {
+    gap: 14px !important;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .package-card {
-    grid-template-columns: 1fr;
+    width: 100%;
+    max-width: 100%;
+    grid-template-columns: 112px minmax(0, 1fr);
+    gap: 10px;
+    padding: 9px;
+    border-radius: 16px;
   }
 
   .package-media {
-    min-height: 200px;
-    aspect-ratio: 16 / 10;
+    min-height: 142px;
+    height: 100%;
+    border-radius: 11px;
+  }
+
+  .package-region-badge {
+    top: 7px;
+    left: 7px;
+    padding: 3px 8px;
+    font-size: 9.5px;
+  }
+
+  .package-body {
+    padding: 2px 4px 2px 0;
+    min-width: 0;
+  }
+
+  .package-duration {
+    font-size: 10px;
+    margin-bottom: 3px;
+  }
+
+  .package-title {
+    font-size: 16.5px;
+    margin-bottom: 5px;
+  }
+
+  .package-stars {
+    gap: 5px;
+    margin-bottom: 6px;
+  }
+
+  .stars-row svg {
+    width: 11px;
+    height: 11px;
+  }
+
+  .package-review-text {
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .package-desc {
+    font-size: 11.8px;
+    line-height: 1.4;
+    -webkit-line-clamp: 2;
+    margin-bottom: 8px;
+  }
+
+  .package-bottom {
+    padding-top: 8px;
+    gap: 8px;
+  }
+
+  .package-price-tag {
+    font-size: 16px;
+  }
+
+  .package-price-sub {
+    font-size: 10px;
+  }
+
+  .package-arrow-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .package-arrow-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .view-all-masonry-card {
+    min-height: 104px;
+    padding: 18px 18px;
+    gap: 14px;
+  }
+
+  .view-all-masonry-title {
+    font-size: 22px;
+  }
+
+  .view-all-masonry-sub {
+    font-size: 12px;
+  }
+
+  /* 7. Aproveite Suas Férias — True 2x2 Stepped Sand Grid on Mobile! */
+  .holiday-stepped-rows {
+    gap: 10px;
   }
 
   .holiday-row {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .holiday-card {
     width: 100%;
+    padding: 15px 13px;
+  }
+
+  .holiday-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    margin-bottom: 12px;
+  }
+
+  .holiday-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .holiday-card-title {
+    font-size: 17px;
+    margin-bottom: 5px;
+  }
+
+  .holiday-card-text {
+    font-size: 11.8px;
+    line-height: 1.42;
+  }
+
+  /* 8. Quem Já Viajou — Zero Clipping + Sleek Centered Editorial Layout */
+  .feedback-header-row {
+    margin-bottom: 24px;
+    gap: 12px;
+  }
+
+  .google-rating-pill {
+    font-size: 12px;
+    padding: 8px 14px;
+    gap: 7px;
+  }
+
+  .testimonial-swiper,
+  .testimonial-swiper .swiper-slide {
+    width: 100% !important;
+    max-width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
   }
 
   .testimonial-slide-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
     text-align: center;
+    padding-inline: 2px;
   }
 
   .testimonial-avatar-frame {
-    width: 220px;
-    height: 220px;
+    width: 164px;
+    height: 164px;
+    border-width: 6px;
+    overflow: visible;
+  }
+
+  .testimonial-avatar-frame img {
+    border-radius: 50%;
+  }
+
+  .testimonial-avatar-badge {
+    bottom: -10px;
+    padding: 4px 11px;
+    font-size: 10px;
+    max-width: 240px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    border: 1px solid rgba(200, 243, 29, 0.35);
   }
 
   .testimonial-content-col {
     padding-left: 0;
+    min-width: 0;
+    max-width: 100%;
   }
 
   .testimonial-content-col::before {
@@ -2866,35 +3459,161 @@ html.light .footer-links a:hover {
 
   .quote-svg {
     margin-inline: auto;
+    width: 38px;
+    height: 28px;
+    margin-bottom: 10px;
   }
 
+  .testimonial-quote-text {
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+    overflow-wrap: break-word;
+  }
+
+  .testimonial-author {
+    font-size: 20px;
+  }
+
+  .testimonial-role {
+    font-size: 12.5px;
+  }
+
+  .testimonial-thumbs-shell {
+    padding: 7px 10px;
+    border-radius: 999px;
+  }
+
+  .thumb-dot {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* 9. Dicas de Viagem — True Desktop HORIZONTAL Editorial Rows on Mobile! */
   .news-row {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-columns: 98px minmax(0, 1fr) 36px;
+    gap: 12px;
+    align-items: center;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+  }
+
+  .news-thumb {
+    aspect-ratio: 4 / 3.4;
+    border-radius: 11px;
+  }
+
+  .news-cat-pill {
+    padding: 3px 10px;
+    font-size: 10px;
+    margin-bottom: 5px;
+  }
+
+  .news-title {
+    font-size: 15.5px;
+    line-height: 1.18;
+    margin-bottom: 6px;
+  }
+
+  .news-author-row {
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .author-badge-circle {
+    width: 22px;
+    height: 22px;
+    font-size: 10.5px;
+  }
+
+  .news-arrow-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .news-arrow-btn svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  /* 10. Footer — Authentic Inline White Pill + Clean Non-Overlapping Bottom Bar */
+  .site-footer {
+    padding-top: 56px;
+  }
+
+  .footer-cta-block {
+    margin-bottom: 34px;
+  }
+
+  .footer-cta-title {
+    font-size: clamp(28px, 8vw, 38px);
+    margin-bottom: 20px;
   }
 
   .newsletter-pill-form {
-    flex-direction: column;
-    border-radius: 22px;
-    padding: 14px;
-    align-items: stretch;
+    flex-direction: row;
+    border-radius: var(--radius-10xl);
+    padding: 5px 5px 5px 16px;
+    align-items: center;
+    gap: 6px;
   }
 
   .newsletter-pill-form input {
-    padding: 8px 6px;
+    padding: 8px 2px;
+    font-size: 13px;
   }
 
-  .search-results-grid {
-    grid-template-columns: 1fr;
+  .newsletter-pill-form .btn {
+    padding: 10px 15px;
+    font-size: 12px;
+  }
+
+  .footer-privacy-note {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .footer-privacy-note a {
+    white-space: nowrap;
+  }
+
+  .ticker-photo {
+    width: 128px;
+  }
+
+  .footer-bottom {
+    padding-block: 20px 72px;
   }
 
   .footer-bottom-inner {
     flex-direction: column;
     text-align: center;
+    gap: 14px;
   }
 
-  .brand-sub {
-    display: none;
+  .footer-copy {
+    font-size: 12px;
+  }
+
+  .footer-copy a {
+    white-space: nowrap;
+  }
+
+  .footer-links {
+    justify-content: center;
+    gap: 10px 16px;
+    font-size: 12.5px;
+  }
+
+  #scrollProgress {
+    right: 14px;
+    bottom: 14px;
+    width: 40px;
+    height: 40px;
+  }
+
+  .search-results-grid {
+    grid-template-columns: 1fr;
   }
 }
 
@@ -3460,13 +4179,23 @@ html.light .order-status-badge.st-confirmado { background: #E3F9EB; color: #0D7A
 
 @media (max-width: 767px) {
   .account-pill-btn {
-    padding: 0 12px;
-    height: 44px;
-    font-size: 12.5px;
+    height: 32px;
+    padding: 0 9px;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .account-pill-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+  .account-order-badge {
+    min-width: 16px;
+    height: 16px;
+    font-size: 9.5px;
   }
   .portal-header,
   .portal-body {
-    padding-inline: 18px;
+    padding-inline: 16px;
   }
   .portal-form-grid,
   .agency-response-box {

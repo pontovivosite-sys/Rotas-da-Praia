@@ -82,7 +82,7 @@
       }
       if (tabAccountLabel) tabAccountLabel.textContent = "Minha Conta";
     } else {
-      if (labelEl) labelEl.textContent = "Minha Conta";
+      if (labelEl) labelEl.textContent = window.innerWidth <= 480 ? "Conta" : "Minha Conta";
       if (badgeEl) badgeEl.hidden = true;
       if (tabAccountLabel) tabAccountLabel.textContent = "Entrar / Cadastrar";
     }
@@ -605,5 +605,6 @@
   document.addEventListener("DOMContentLoaded", () => {
     syncHeaderAccountUI();
     initEvents();
+    window.addEventListener("resize", syncHeaderAccountUI, { passive: true });
   });
 })();
