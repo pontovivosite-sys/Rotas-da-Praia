@@ -77,6 +77,10 @@ html.dark {
   padding: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   scroll-behavior: smooth;
   overflow-x: hidden;
@@ -370,14 +374,14 @@ h1, h2, h3, h4, h5, h6 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: clamp(10px, 1.4vw, 20px);
 }
 
 /* Brand Logo */
 .brand-logo {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   color: #FFFFFF;
   flex-shrink: 0;
   transition: opacity 0.25s ease;
@@ -388,8 +392,8 @@ html.light .site-header.is-fixed .brand-logo {
 }
 
 .brand-mark {
-  width: 44px;
-  height: 44px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   background: var(--color-primary);
   color: #072032;
@@ -407,7 +411,7 @@ html.light .site-header.is-fixed .brand-logo {
 
 .brand-name {
   font-family: var(--font-title);
-  font-size: 22px;
+  font-size: clamp(18px, 1.45vw, 22px);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -416,7 +420,7 @@ html.light .site-header.is-fixed .brand-logo {
 .brand-sub {
   font-size: 10px;
   font-weight: 500;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   opacity: 0.78;
   margin-top: 3px;
@@ -426,14 +430,15 @@ html.light .site-header.is-fixed .brand-logo {
 .header-nav {
   display: flex;
   align-items: center;
+  min-width: 0;
 }
 
 .nav-wrapper {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px;
+  gap: 2px;
+  padding: 5px;
   border-radius: var(--radius-6xl);
   background: var(--color-header-pill-bg);
   backdrop-filter: blur(12px);
@@ -442,11 +447,11 @@ html.light .site-header.is-fixed .brand-logo {
 
 .nav-indicator {
   position: absolute;
-  top: 6px;
+  top: 5px;
   left: 0;
-  height: calc(100% - 12px);
+  height: calc(100% - 10px);
   width: var(--indicator-width, 0px);
-  transform: translateX(var(--indicator-x, 6px));
+  transform: translateX(var(--indicator-x, 5px));
   background: #FFFFFF;
   border-radius: var(--radius-6xl);
   z-index: 0;
@@ -467,8 +472,8 @@ html.light .site-header.is-fixed .brand-logo {
 .nav-link {
   display: inline-flex;
   align-items: center;
-  padding: 10px 20px;
-  font-size: 14px;
+  padding: 9px clamp(11px, 1.2vw, 18px);
+  font-size: clamp(12.5px, 0.95vw, 14px);
   font-weight: 500;
   color: #FFFFFF;
   border-radius: var(--radius-6xl);
@@ -485,13 +490,13 @@ html.light .site-header.is-fixed .brand-logo {
 .extra-nav {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
 .icon-circle-btn {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
@@ -2901,18 +2906,24 @@ html.light .footer-links a:hover {
 .account-pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 48px;
-  padding: 0 18px;
+  gap: 7px;
+  height: 44px;
+  padding: 0 14px;
   border-radius: 999px;
   color: #FFFFFF;
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(12px);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+@media (max-width: 1360px) {
+  .brand-sub {
+    display: none;
+  }
 }
 
 .account-pill-btn:hover {

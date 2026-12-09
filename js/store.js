@@ -428,6 +428,16 @@
     }
   }
 
+  function deleteCustomer(customerId) {
+    const customers = getCustomers().filter((c) => c.id !== customerId);
+    saveCustomers(customers);
+    const sess = safeParse(SESSION_KEY, null);
+    if (sess && sess.customerId === customerId) {
+      logoutCustomer();
+    }
+    return customers;
+  }
+
   /* ------------------------------------------------------------------------
      Pedidos de Reserva & Rastreamento Ao Vivo (Bookings)
      ------------------------------------------------------------------------ */
@@ -627,6 +637,7 @@
     getCurrentCustomer,
     updateCurrentCustomer,
     logoutCustomer,
+    deleteCustomer,
     getStatusMeta,
     getBookings,
     saveBookings,

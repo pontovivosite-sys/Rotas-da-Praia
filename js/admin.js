@@ -1465,6 +1465,7 @@
             <div class="lead-controls">
               <button type="button" class="adm-btn adm-btn-secondary adm-btn-sm" data-filter-orders-by="${escapeHtml(c.email || c.name)}">Ver Pedidos</button>
               <a href="https://wa.me/${waDigits}" target="_blank" rel="noopener noreferrer" class="adm-btn adm-btn-primary adm-btn-sm">WhatsApp</a>
+              <button type="button" class="adm-btn adm-btn-danger adm-btn-sm" data-del-customer="${escapeHtml(c.id)}">Excluir</button>
             </div>
           </div>`;
       })
@@ -1512,6 +1513,16 @@
         if ($("adminOrderSearch")) $("adminOrderSearch").value = currentOrderSearch;
         currentOrderFilter = "all";
         switchView("orders");
+        return;
+      }
+      const delCust = e.target.closest("[data-del-customer]");
+      if (delCust) {
+        if (!confirm("Remover este cadastro de cliente?")) return;
+        Store.deleteCustomer(delCust.dataset.delCustomer);
+        updateMetaIndicators();
+        renderCustomersAdmin();
+        renderDashboard();
+        showToast("Cliente removido.");
       }
     });
 

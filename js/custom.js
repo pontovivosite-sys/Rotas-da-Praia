@@ -28,7 +28,7 @@
 
     const brandSub = document.querySelector(".brand-sub");
     if (brandSub && brand.guide) {
-      brandSub.textContent = `${brand.city || "Natal · RN"} · Guia ${brand.guide}`;
+      brandSub.textContent = `Natal/RN · Guia ${brand.guide}`;
     }
 
     const footerCity = document.getElementById("footerCity");
